@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#7fd4ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="iPhone 4">
+<title>iPhone 4 Simulator</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Lucida Grande","Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;color:#0b3b57;
+ background:linear-gradient(#5cc6f5 0%,#9ee3fb 38%,#d9f6ff 62%,#c9f0a8 100%);background-attachment:fixed;overflow-x:hidden}
+/* ---------- aero backdrop ---------- */
+.sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.cloud{position:absolute;background:radial-gradient(ellipse at 50% 60%,#fff 0%,rgba(255,255,255,.85) 35%,rgba(255,255,255,0) 70%);border-radius:50%;filter:blur(6px);animation:drift linear infinite}
+.c1{width:520px;height:150px;top:8%;left:-20%;animation-duration:90s}
+.c2{width:380px;height:110px;top:24%;left:-30%;animation-duration:130s;animation-delay:-50s;opacity:.8}
+.c3{width:620px;height:170px;top:46%;left:-40%;animation-duration:160s;animation-delay:-90s;opacity:.6}
+@keyframes drift{to{transform:translateX(160vw)}}
+.hill{position:absolute;left:-10%;right:-10%;bottom:-18vh;height:38vh;border-radius:50% 50% 0 0/100% 100% 0 0;
+ background:radial-gradient(ellipse at 50% 0%,#b8f06a,#6cc83a 55%,#3f9a22);box-shadow:0 -10px 60px rgba(180,255,120,.7)}
+.hill.b{bottom:-24vh;left:30%;right:-40%;background:radial-gradient(ellipse at 50% 0%,#d2ff7e,#7ed63f 55%,#4aa326);opacity:.9}
+.bubble{position:absolute;bottom:-120px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95) 0 8%,rgba(255,255,255,.25) 30%,rgba(120,225,255,.22) 62%,rgba(255,255,255,.55) 100%);
+ border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 -8px 18px rgba(0,180,255,.25),0 0 18px rgba(255,255,255,.5);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0) scale(.8);opacity:0}10%{opacity:1}50%{transform:translate(30px,-60vh) scale(1)}100%{transform:translate(-20px,-120vh) scale(1.1);opacity:.9}}
+.sparkle{position:absolute;width:26px;height:26px;animation:tw 3s ease-in-out infinite;
+ background:radial-gradient(circle,#fff 0 12%,rgba(255,255,255,0) 60%),linear-gradient(#fff0,#fff,#fff0) center/2px 100% no-repeat,linear-gradient(90deg,#fff0,#fff,#fff0) center/100% 2px no-repeat}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* ---------- layout ---------- */
+header{position:relative;z-index:2;text-align:center;padding:22px 12px 0}
+.logo{font-size:clamp(28px,5vw,44px);font-weight:300;letter-spacing:-1px;color:#fff;text-shadow:0 2px 0 rgba(0,110,170,.45),0 0 18px rgba(255,255,255,.9)}
+.logo b{font-weight:700;color:#fff}.logo small{display:block;font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:600;opacity:.95;text-shadow:0 1px 0 rgba(0,110,170,.4)}
+main{position:relative;z-index:2;display:flex;gap:28px;justify-content:center;align-items:flex-start;flex-wrap:wrap;padding:18px 16px 60px;max-width:1100px;margin:0 auto}
+.glass{background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.34));border:1px solid rgba(255,255,255,.95);border-radius:26px;
+ box-shadow:0 12px 40px rgba(0,90,150,.28),inset 0 2px 0 #fff,inset 0 -18px 30px rgba(120,220,255,.25);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.panel{flex:1 1 380px;max-width:520px;padding:18px 18px 8px}
+h3{margin:14px 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#1a78a8;text-shadow:0 1px 0 #fff}
+/* ---------- iPhone 4 ---------- */
+.phone{width:min(340px,92vw);flex:0 0 auto;position:sticky;top:12px;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.bezel{position:relative;border-radius:46px;padding:62px 16px 74px;
+ background:linear-gradient(135deg,#f4f4f4,#8d8d92 18%,#e9e9ec 40%,#6d6d72 62%,#d6d6da 82%,#9a9aa0);
+ box-shadow:0 30px 60px rgba(0,60,100,.45),inset 0 0 0 2px #fff8,0 0 0 1px #5558}
+.bezel:before{content:"";position:absolute;inset:6px;border-radius:40px;background:linear-gradient(160deg,#2b2b2e,#050506 55%,#1a1a1d);box-shadow:inset 0 0 0 1px #fff3}
+.speaker{position:absolute;top:30px;left:50%;width:62px;height:7px;margin-left:-31px;border-radius:4px;background:#000;box-shadow:inset 0 1px 2px #555,0 1px 0 #fff2}
+.fcam{position:absolute;top:27px;left:calc(50% - 56px);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#5a6bb0,#0a0a1a 60%);box-shadow:0 0 0 2px #1a1a1a}
+.home{position:absolute;bottom:14px;left:50%;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:linear-gradient(#1c1c1f,#000);border:2px solid #3a3a3e;box-shadow:inset 0 1px 0 #fff3}
+.home:after{content:"";position:absolute;inset:14px;border:2px solid #aaa;border-radius:6px}
+.screen{position:relative;aspect-ratio:2/3;background:#000;overflow:hidden;border-radius:3px;box-shadow:0 0 0 1px #000;user-select:none;cursor:crosshair}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.topbar{position:absolute;top:0;left:0;right:0;height:40px;background:linear-gradient(rgba(60,60,64,.82),rgba(20,20,22,.75));border-bottom:1px solid #000;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:3}
+.ibtn{font:600 12px "Helvetica Neue",Helvetica,Arial;color:#fff;border:1px solid #000;border-radius:6px;padding:5px 9px;cursor:pointer;
+ background:linear-gradient(#7d8590,#4a5058 50%,#363b42 51%,#4d535b);box-shadow:inset 0 1px 0 #fff6,0 1px 0 #fff2;text-shadow:0 -1px 0 #0008}
+.botbar{position:absolute;bottom:0;left:0;right:0;height:84px;background:linear-gradient(rgba(40,40,44,.85),rgba(0,0,0,.95));border-top:1px solid #444;display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:3}
+.thumb{width:44px;height:44px;border-radius:6px;border:2px solid #ddd;background:#222 center/cover;box-shadow:0 1px 4px #000;transition:transform .3s}
+.thumb.pop{animation:pop .5s}@keyframes pop{30%{transform:scale(1.25) rotate(-6deg)}}
+.shutter{width:70px;height:46px;border-radius:12px;border:1px solid #000;cursor:pointer;display:grid;place-items:center;
+ background:linear-gradient(#f4f6f9,#b8bec7 50%,#8d949e 51%,#c9ced6);box-shadow:inset 0 1px 0 #fff,0 2px 6px #000a}
+.shutter:active{filter:brightness(.8)}
+.shutter svg{width:28px;height:28px;fill:#3a3f46;filter:drop-shadow(0 1px 0 #fff8)}
+.shutter.vid svg{fill:#d11}
+.shutter.on{background:linear-gradient(#ffb0a8,#e0382a 50%,#b81a10 51%,#e5503f)}
+.modesw{width:60px;height:28px;border-radius:14px;border:1px solid #000;background:linear-gradient(#222,#555);position:relative;cursor:pointer;box-shadow:inset 0 2px 4px #000}
+.modesw i{position:absolute;top:2px;left:2px;width:30px;height:22px;border-radius:11px;background:linear-gradient(#fff,#bbb 50%,#999 51%,#ddd);transition:left .25s}
+.modesw.v i{left:26px}
+.modesw span{position:absolute;top:6px;font-size:12px;color:#fff;opacity:.9}.modesw .p{left:8px}.modesw .m{right:8px}
+.focus{position:absolute;width:70px;height:70px;border:2px solid #ffe36a;border-radius:3px;pointer-events:none;opacity:0;z-index:2;margin:-35px 0 0 -35px;box-shadow:0 0 8px #0008}
+.focus.go{animation:fx 1.1s ease-out}@keyframes fx{0%{opacity:1;transform:scale(1.6)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.rec{position:absolute;top:46px;left:50%;transform:translateX(-50%);z-index:3;font:700 12px "Helvetica Neue",Arial;color:#fff;background:rgba(0,0,0,.55);padding:3px 9px;border-radius:10px;display:none}
+.rec.on{display:block}.rec:before{content:"●";color:#f33;margin-right:5px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.flashfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+.flashfx.go{animation:fl .35s ease-out}@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+/* ---------- controls ---------- */
+.btn{font:600 13px "Lucida Grande","Segoe UI",Arial;color:#fff;border:1px solid #1b86b8;border-radius:999px;padding:8px 16px;cursor:pointer;position:relative;overflow:hidden;
+ background:linear-gradient(#9ff0ff,#35b8f0 48%,#0f94e0 52%,#4fd2ff);box-shadow:inset 0 1px 0 #fffc,0 3px 8px rgba(0,110,170,.4);text-shadow:0 -1px 0 rgba(0,70,120,.6)}
+.btn:before{content:"";position:absolute;left:6%;right:6%;top:2px;height:45%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.1));pointer-events:none}
+.btn:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,#fff0,#fff9,#fff0);transform:skewX(-20deg);transition:left .6s}
+.btn:hover:after{left:130%}.btn:active{filter:brightness(.92);transform:translateY(1px)}
+.btn.green{border-color:#3d9a1a;background:linear-gradient(#d7ff9a,#74d33a 48%,#4aa91c 52%,#8be84f)}
+.btn.on{filter:hue-rotate(-80deg) saturate(1.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select{font:600 13px "Lucida Grande","Segoe UI",Arial;color:#0b3b57;border-radius:999px;border:1px solid #6ec4e8;padding:7px 12px;background:linear-gradient(#fff,#d6f2ff)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pre{display:flex;gap:10px;align-items:center;text-align:left;padding:9px;border-radius:16px;border:1px solid #fff;cursor:pointer;color:#0b3b57;font:inherit;
+ background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.35));box-shadow:0 3px 10px rgba(0,100,160,.2),inset 0 1px 0 #fff;transition:transform .2s}
+.pre:hover{transform:translateY(-2px) scale(1.02)}
+.pre.sel{outline:3px solid #3bd0ff;box-shadow:0 0 18px #6ee0ff}
+.orb{flex:0 0 38px;height:38px;border-radius:50%;position:relative;box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),0 2px 5px rgba(0,60,100,.35)}
+.orb:after{content:"";position:absolute;left:18%;top:8%;width:64%;height:42%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,0))}
+.pre b{display:block;font-size:13px}.pre small{font-size:10.5px;opacity:.75;line-height:1.2;display:block}
+details{margin-top:8px;border-radius:14px;background:rgba(255,255,255,.45);padding:2px 12px;border:1px solid #fffc}
+summary{cursor:pointer;padding:8px 0;font-weight:700;font-size:13px;color:#14709e;list-style:none}
+summary:before{content:"▸ ";transition:transform .2s;display:inline-block}details[open] summary:before{transform:rotate(90deg)}
+.sl{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:8px;font-size:12px;margin:4px 0 8px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:#1a78a8}
+input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-radius:7px;border:1px solid #5db7de;background:linear-gradient(#c5eefc,#fff);box-shadow:inset 0 2px 3px rgba(0,80,130,.3);width:100%}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;border:1px solid #1b86b8;cursor:pointer;background:radial-gradient(circle at 35% 25%,#fff 0 14%,#7fe3ff 40%,#1aa0e8 100%);box-shadow:0 2px 5px rgba(0,80,130,.5)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;border:1px solid #1b86b8;background:radial-gradient(circle at 35% 25%,#fff 0 14%,#7fe3ff 40%,#1aa0e8 100%)}
+.roll{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px;min-height:12px}
+.roll a{width:74px;height:74px;border-radius:10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,80,130,.4);background:#222 center/cover;position:relative;overflow:hidden;animation:pop .5s}
+.roll video{width:100%;height:100%;object-fit:cover}
+.hint{font-size:11.5px;opacity:.75;margin:6px 2px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;z-index:9;padding:9px 18px;border-radius:999px;background:linear-gradient(#fff,#cdf1ff);border:1px solid #fff;box-shadow:0 6px 20px rgba(0,80,130,.4);font-weight:600;font-size:13px;transition:.35s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.drop:after{content:"Drop it like it's 2010 ✨";position:fixed;inset:0;z-index:8;display:grid;place-items:center;font-size:36px;color:#fff;text-shadow:0 2px 12px #08f;background:rgba(40,170,240,.55);backdrop-filter:blur(6px)}
+</style></head>
+<body>
+<div class="sky" id="sky"><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="hill b"></div><div class="hill"></div></div>
+<header><div class="logo">iPhone <b>4</b><small>camera simulator</small></div></header>
+<main>
+<section class="phone">
+ <div class="bezel"><div class="speaker"></div><div class="fcam"></div>
+  <div class="screen" id="screen">
+   <canvas id="cv"></canvas>
+   <div class="topbar"><button class="ibtn" id="flashbtn">⚡ Auto</button><button class="ibtn" id="flip">⟲ Flip</button></div>
+   <div class="rec" id="rec">00:00</div>
+   <div class="focus" id="focus"></div>
+   <div class="botbar">
+    <div class="thumb" id="thumb"></div>
+    <button class="shutter" id="shutter" aria-label="Shutter"><svg viewBox="0 0 24 24"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 5.5A4.5 4.5 0 1 1 12 17.5 4.5 4.5 0 0 1 12 8.5z"/></svg></button>
+    <div class="modesw" id="modesw"><span class="p">📷</span><span class="m">🎥</span><i></i></div>
+   </div>
+   <div class="flashfx" id="flashfx"></div>
+  </div>
+  <div class="home"></div>
+ </div>
+</section>
+
+<section class="panel glass">
+ <div class="row">
+  <button class="btn green" id="camBtn">📷 Use camera</button>
+  <button class="btn" id="upBtn">⬆ Photo / video</button>
+  <select id="aspect"><option value="src">Aspect: original</option><option value="0.75">3:4 photo</option><option value="1.3333">4:3 photo</option><option value="0.5625">9:16 video</option><option value="1">1:1</option></select>
+  <button class="btn" id="cmp" title="Hold to see the clean version">👁 Hold: original</button>
+ </div>
+ <input type="file" id="file" accept="image/*,video/*" hidden>
+ <div class="hint">Tap the viewfinder to focus (it hunts, like the real thing). Space = shutter. Drag a file anywhere.</div>
+ <h3>Looks</h3><div class="presets" id="presets"></div>
+ <h3>Tweak</h3><div id="sliders"></div>
+ <h3>Camera roll</h3><div class="roll" id="roll"></div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+const $=s=>document.querySelector(s);
+/* ======================= PRESETS =======================
+ Read off the reference frames: the look is mostly *what the cheap sensor does to light* –
+ clipped highlights that bloom + milk the frame, crushed shadows full of blue/magenta blotch noise,
+ smeary motion, tiny soft resolution, and whatever colour cast the light had.            */
+const BASE={res:640,soft:.5,smear:.3,ae:.5,exposure:1,bloom:.6,thresh:.65,rad:1.4,haze:.25,warm:0,tint:0,sat:1,contrast:1.05,black:.04,
+ noise:.3,chroma:.3,compress:.5,vig:.2,ca:.004,hazeC:'#d8ecff',hiC:'#ffffff',bloomC:'#fff4e0'};
+const CLEAN={...BASE,res:1080,soft:0,smear:0,ae:0,bloom:0,haze:0,contrast:1,black:0,noise:0,chroma:0,compress:0,vig:0,ca:0,hiC:'#ffffff'};
+const PRESETS=[
+ {n:'Bathroom Mirror',d:'bright, cool, milky haze',c:'#bfe3ff,#fff',p:{res:640,soft:.6,bloom:.8,thresh:.6,rad:2,haze:.4,warm:-.05,sat:.92,contrast:1.05,black:.07,noise:.28,chroma:.25,compress:.55,smear:.3,ae:.55,exposure:1.1,vig:.12,hazeC:'#dcefff',hiC:'#eef8ff',bloomC:'#f2f9ff'}},
+ {n:'City Night',d:'tungsten blobs, grainy dark',c:'#ffb347,#1a1030',p:{res:540,soft:.7,bloom:1.3,thresh:.5,rad:3,haze:.14,warm:.28,sat:1.25,contrast:1.2,black:-.07,noise:.85,chroma:.9,compress:.75,smear:.5,ae:.7,exposure:1.05,vig:.35,ca:.007,hazeC:'#ffd9a0',hiC:'#fff0d0',bloomC:'#ffd29a'}},
+ {n:'Golden Hour',d:'warm, sun-blasted, saturated',c:'#ffd36a,#ff8a3d',p:{res:720,soft:.45,bloom:1.2,thresh:.55,rad:2.6,haze:.3,warm:.38,sat:1.4,contrast:1.14,black:.02,noise:.3,chroma:.25,compress:.5,smear:.3,ae:.45,exposure:1.05,vig:.3,hazeC:'#ffdca0',hiC:'#fff2cc',bloomC:'#ffc878'}},
+ {n:'Photo Booth',d:'dim webcam, slate + blotchy',c:'#9aa6c8,#3b4160',p:{res:480,soft:.85,bloom:.55,thresh:.6,rad:1.6,haze:.22,warm:-.04,tint:.1,sat:.82,contrast:1,black:.09,noise:.6,chroma:.9,compress:.65,smear:.4,ae:.75,exposure:1.05,vig:.2,ca:.003,hazeC:'#c9d2e6',hiC:'#f2f8ff',bloomC:'#e9f1ff'}},
+ {n:'Flash Selfie',d:'hot warm flash, blown whites',c:'#fff1c9,#f0b27a',p:{res:720,soft:.4,bloom:.55,thresh:.7,rad:1.3,haze:.12,warm:.22,sat:1.12,contrast:1.22,black:.02,noise:.38,chroma:.3,compress:.55,smear:.2,ae:.3,exposure:1.15,vig:.5,hazeC:'#fff0d8',hiC:'#fff6e4',bloomC:'#fff0d0'}},
+ {n:'Messy Room',d:'dusty, green-yellow indoor',c:'#c8c98a,#7a7a4a',p:{res:600,soft:.55,bloom:.7,thresh:.6,rad:1.8,haze:.28,warm:.1,tint:.28,sat:.95,contrast:1.1,black:.06,noise:.5,chroma:.55,compress:.6,smear:.35,ae:.6,exposure:1.05,vig:.28,hazeC:'#e4e6b8',hiC:'#fffbe0',bloomC:'#fff3c8'}}
+];
+const GROUPS=[
+ ['Sensor',[['res','Resolution',240,1080,10],['soft','Softness',0,2,.01],['smear','Motion smear',0,.85,.01],['ae','Auto-exposure',0,1,.01],['exposure','Exposure',.5,1.8,.01]]],
+ ['Light',[['bloom','Bloom',0,2.5,.01],['thresh','Bloom threshold',.2,.95,.01],['rad','Bloom spread',.3,4,.01],['haze','Lens haze',0,1,.01]]],
+ ['Color',[['warm','Warmth',-1,1,.01],['tint','Tint (green +)',-1,1,.01],['sat','Saturation',0,2,.01],['contrast','Contrast',.7,1.6,.01],['black','Blacks lift/crush',-.15,.2,.005]]],
+ ['Grit',[['noise','Grain',0,2,.01],['chroma','Color noise',0,2,.01],['compress','Compression',0,1,.01],['vig','Vignette',0,1,.01],['ca','Fringing',0,.02,.0005]]]];
+
+/* ======================= WEBGL =======================*/
+const cv=$('#cv'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false});
+if(!gl){document.body.innerHTML='<h2 style="padding:40px;color:#fff">WebGL2 needed 😢</h2>';throw 0}
+const VS=`#version 300 es
+out vec2 vUv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0,1);}`;
+const HEAD=`#version 300 es
+precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D uT0,uT1;
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}`;
+const FS={
+lum:`void main(){o=vec4(vec3(L(textureLod(uT0,vec2(.5),20.).rgb)),1.);}`,
+sensor:`uniform vec2 uCrop;uniform float uMirror,uSoft,uSmear,uGain;
+void main(){vec2 uv=vUv;if(uMirror>.5)uv.x=1.-uv.x;uv=(uv-.5)*uCrop+.5;
+ vec3 c=texture(uT0,uv,uSoft*1.6).rgb*uGain;o=vec4(mix(c,texture(uT1,vUv).rgb,uSmear),1.);}`,
+bloom:`uniform vec2 uDir;uniform float uRad,uFirst,uTh;
+void main(){vec3 a=vec3(0);float ws=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);
+ vec3 s=texture(uT0,vUv+uDir*float(i)*uRad).rgb;
+ if(uFirst>.5){float l=max(s.r,max(s.g,s.b));s*=smoothstep(uTh,1.,l);}a+=s*w;ws+=w;}o=vec4(a/ws,1.);}`,
+final:`uniform vec2 uSize;uniform float uSeed,uSoft,uBloom,uHaze,uWarm,uTint,uSat,uCon,uBlack,uNoise,uChroma,uComp,uVig,uCA;
+uniform vec3 uHazeC,uHiC,uBloomC;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec3 T(vec2 u){return texture(uT0,u).rgb;}
+void main(){
+ vec2 uv=vUv,px=1./uSize,d=uv-.5,sp=uv*uSize;
+ float s=.35+uSoft*.9;
+ vec3 c=(T(uv+px*vec2(s,s))+T(uv+px*vec2(-s,s))+T(uv+px*vec2(s,-s))+T(uv+px*vec2(-s,-s)))*.25;
+ c.r=mix(c.r,T(uv-d*uCA*3.).r,.8);c.b=mix(c.b,T(uv+d*uCA*3.).b,.8);
+ // JPEG/H264-ish: chroma held per 8x8 block + banded luma
+ vec3 bk=T((floor(sp/8.)*8.+4.)/uSize);
+ c=mix(c,vec3(L(c))+(bk-L(bk)),uComp*.45);
+ c=mix(c,floor(c*22.+.5)/22.,uComp*.5);
+ // bloom + milky veil + soft highlight shoulder
+ vec3 bl=texture(uT1,uv).rgb;
+ c+=bl*uBloom*uBloomC;
+ c=mix(c,uHazeC,clamp(uHaze*(.2+dot(bl,vec3(.333))*1.2),0.,.8));
+ vec3 hi=max(c-.72,0.);c=min(c,vec3(.72))+.28*(1.-exp(-hi/.28));
+ // grade
+ c.r*=1.+uWarm*.35;c.b*=1.-uWarm*.4;c.g*=1.+uWarm*.05;
+ c.g*=1.+uTint*.2;c.rb*=1.-uTint*.08;
+ c=mix(vec3(L(c)),c,uSat);
+ c=(c-.5)*uCon+.5;
+ if(uBlack>0.)c=uBlack*uHazeC+c*(1.-uBlack);else c=max((c+uBlack)/(1.+uBlack),0.);
+ c=mix(c,c*uHiC,smoothstep(.55,1.,L(c)));
+ // sensor noise: luma + blotchy chroma, worst in shadows
+ float sh=1.3-L(c);vec2 np=floor(sp);
+ c+=(h(np+uSeed)+h(np*1.37+uSeed*2.1+9.)-1.)*uNoise*.16*sh;
+ vec2 cp=floor(sp/2.);
+ vec3 cn=vec3(h(cp+uSeed*3.1),h(cp+uSeed*5.7+3.),h(cp+uSeed*7.3+8.))-.5;
+ c+=cn*uChroma*.2*sh;
+ c*=1.-uVig*smoothstep(.25,.95,length(d)*1.4)*.9;
+ c+=(h(sp+uSeed*.37)-.5)/255.;
+ o=vec4(clamp(c,0.,1.),1.);}`};
+const progs={};
+for(const k in FS){const p=gl.createProgram();
+ for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,HEAD+FS[k]]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(k+': '+gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ gl.linkProgram(p);progs[k]={p,l:{}}}
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+function pass(name,fb,w,h,tex,u={}){const P=progs[name];gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);
+ tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(P.p,'uT'+i),i)});
+ for(const k in u){const l=(P.l[k]??=gl.getUniformLocation(P.p,k));if(l==null)continue;const v=u[k];
+  typeof v==='number'?gl.uniform1f(l,v):v.length==2?gl.uniform2fv(l,v):gl.uniform3fv(l,v)}
+ gl.drawArrays(gl.TRIANGLES,0,3)}
+function mkTex(w,h,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
+function mkFbo(t){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f}
+const mip=t=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D)};
+const srcTex=mkTex(0,0,true),lumTex=mkTex(1,1,false),lumFbo=mkFbo(lumTex),lumBuf=new Uint8Array(4);
+let sens,bl,dims=null;
+function alloc(Sw,Sh,W,H){dims={Sw,Sh,W,H};cv.width=W;cv.height=H;
+ sens=[0,1].map(()=>{const t=mkTex(Sw,Sh,true);return{t,f:mkFbo(t)}});
+ const bw=Math.max(8,Math.round(Sw/4)),bh=Math.max(8,Math.round(Sh/4));
+ bl=[0,1].map(()=>{const t=mkTex(bw,bh,false);return{t,f:mkFbo(t)}});bl.w=bw;bl.h=bh}
+
+/* ======================= STATE / SOURCES =======================*/
+let params={...BASE},cur=null,mirror=false,aspectMode='src',hold=false,hunt=0,aeLum=.45,k=0,frameN=0,presetIdx=0;
+const vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;
+function setSrc(el,dyn,mir){cur={el,dyn,dirty:true};mirror=mir;}
+function srcSize(e){return e instanceof HTMLVideoElement?[e.videoWidth,e.videoHeight]:[e.naturalWidth||e.width,e.naturalHeight||e.height]}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function demo(){const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
+ let g=x.createLinearGradient(0,0,0,960);g.addColorStop(0,'#8aa0b8');g.addColorStop(1,'#4b4038');x.fillStyle=g;x.fillRect(0,0,720,960);
+ x.fillStyle='#fff';x.fillRect(430,90,230,300);x.fillStyle='#9ec7ee';x.fillRect(440,100,100,135);x.fillRect(550,100,100,135);x.fillRect(440,245,100,135);x.fillRect(550,245,100,135);
+ x.fillStyle='#2a1c18';x.beginPath();x.arc(250,470,120,0,7);x.fill();x.fillRect(90,560,320,400);
+ x.fillStyle='#b07a58';x.beginPath();x.ellipse(250,490,78,96,0,0,7);x.fill();
+ x.fillStyle='#ff9a3c';x.beginPath();x.arc(80,700,34,0,7);x.fill();
+ x.fillStyle='#fff';x.font='bold 30px Arial';x.textAlign='center';x.fillText('tap Camera or drop a photo / video',360,900);return c}
+setSrc(demo(),false,false);
+
+async function useCam(){try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+ vid.removeAttribute('src');vid.srcObject=st;await vid.play();setSrc(vid,true,true);toast('Camera on')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
+function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);
+ if(f.type.startsWith('video')){vid.srcObject=null;vid.src=u;vid.play();setSrc(vid,true,false)}
+ else loadURL(u)}
+function loadURL(u){const i=new Image();i.onload=()=>setSrc(i,false,false);i.src=u}
+
+/* ======================= RENDER LOOP =======================*/
+function frame(){requestAnimationFrame(frame);
+ const e=cur.el;if(e instanceof HTMLVideoElement&&(e.readyState<2||!e.videoWidth))return;
+ const P=hold?CLEAN:params,[sw,sh]=srcSize(e);if(!sw)return;
+ const a=aspectMode==='src'?sw/sh:+aspectMode,res=Math.round(P.res);
+ const Sw=a>=1?Math.round(res*a):res,Sh=a>=1?res:Math.round(res/a),up=Math.min(2,1440/res),W=Math.round(Sw*up),H=Math.round(Sh*up);
+ if(!dims||dims.Sw!==Sw||dims.Sh!==Sh||dims.W!==W)alloc(Sw,Sh,W,H);
+ if(cur.dyn||cur.dirty){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);gl.generateMipmap(gl.TEXTURE_2D);cur.dirty=false}
+ // auto exposure: read mean brightness, ease toward a target (the "pumping")
+ pass('lum',lumFbo,1,1,[srcTex]);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,lumBuf);
+ aeLum+=(Math.max(lumBuf[0]/255,.03)-aeLum)*.07;
+ const gain=Math.min(2.2,Math.max(.5,1+(.42/aeLum-1)*P.ae))*P.exposure;
+ hunt*=.94;const soft=P.soft+hunt*1.3,A=a<1?1:1;
+ const prev=sens[1-k],now=sens[k];
+ const cs=a>=1?(sw/sh>a?[a/(sw/sh),1]:[1,(sw/sh)/a]):(sw/sh>a?[a/(sw/sh),1]:[1,(sw/sh)/a]);
+ pass('sensor',now.f,Sw,Sh,[srcTex,prev.t],{uCrop:cs,uMirror:mirror?1:0,uSoft:soft,uSmear:P.smear,uGain:gain});mip(now.t);
+ pass('bloom',bl[0].f,bl.w,bl.h,[now.t],{uDir:[1/bl.w,0],uRad:P.rad,uFirst:1,uTh:P.thresh});
+ pass('bloom',bl[1].f,bl.w,bl.h,[bl[0].t],{uDir:[0,1/bl.h],uRad:P.rad,uFirst:0,uTh:0});
+ pass('bloom',bl[0].f,bl.w,bl.h,[bl[1].t],{uDir:[1/bl.w,0],uRad:P.rad*1.8,uFirst:0,uTh:0});
+ pass('bloom',bl[1].f,bl.w,bl.h,[bl[0].t],{uDir:[0,1/bl.h],uRad:P.rad*1.8,uFirst:0,uTh:0});
+ pass('final',null,W,H,[now.t,bl[1].t],{uSize:[Sw,Sh],uSeed:(frameN++%240)+.5,uSoft:soft,uBloom:P.bloom,uHaze:P.haze,uWarm:P.warm,uTint:P.tint,uSat:P.sat,uCon:P.contrast,
+  uBlack:P.black,uNoise:P.noise,uChroma:P.chroma,uComp:P.compress,uVig:P.vig,uCA:P.ca,uHazeC:hex(P.hazeC),uHiC:hex(P.hiC),uBloomC:hex(P.bloomC)});
+ k=1-k}
+requestAnimationFrame(frame);
+
+/* ======================= UI =======================*/
+const sliders={};
+GROUPS.forEach(([name,items],gi)=>{const d=document.createElement('details');d.open=gi<2;d.innerHTML=`<summary>${name}</summary>`;
+ items.forEach(([key,label,min,max,step])=>{const r=document.createElement('div');r.className='sl';
+  r.innerHTML=`<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+  const inp=r.querySelector('input'),out=r.querySelector('output');
+  inp.oninput=()=>{params[key]=+inp.value;out.textContent=(+inp.value).toFixed(step<.01?3:step<1?2:0)};sliders[key]=()=>{inp.value=params[key];out.textContent=(+params[key]).toFixed(step<.01?3:step<1?2:0)};d.appendChild(r)});
+ $('#sliders').appendChild(d)});
+function applyPreset(i){presetIdx=i;params={...BASE,...PRESETS[i].p};for(const k in sliders)sliders[k]();
+ document.querySelectorAll('.pre').forEach((b,j)=>b.classList.toggle('sel',j===i))}
+PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='pre';
+ b.innerHTML=`<span class="orb" style="background:radial-gradient(circle at 50% 30%,${p.c.split(',')[0]},${p.c.split(',')[1]})"></span><span><b>${p.n}</b><small>${p.d}</small></span>`;
+ b.onclick=()=>applyPreset(i);$('#presets').appendChild(b)});
+applyPreset(0);
+
+$('#camBtn').onclick=useCam;$('#upBtn').onclick=()=>$('#file').click();$('#file').onchange=e=>loadFile(e.target.files[0]);
+$('#aspect').onchange=e=>aspectMode=e.target.value;
+$('#flip').onclick=()=>{mirror=!mirror;toast(mirror?'Mirrored':'Not mirrored')};
+$('#flashbtn').onclick=e=>{const o=['⚡ Auto','⚡ On','⚡ Off'];const i=(o.indexOf(e.target.textContent)+1)%3;e.target.textContent=o[i]};
+const hs=v=>()=>{hold=v};$('#cmp').onpointerdown=hs(true);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#cmp').addEventListener(ev,hs(false)));
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');loadFile(e.dataTransfer.files[0])});
+$('#screen').addEventListener('pointerdown',e=>{if(e.target.closest('.topbar,.botbar'))return;const r=$('#screen').getBoundingClientRect(),f=$('#focus');
+ f.style.left=e.clientX-r.left+'px';f.style.top=e.clientY-r.top+'px';f.classList.remove('go');void f.offsetWidth;f.classList.add('go');hunt=1});
+
+/* shutter + roll */
+let videoMode=false,rec=null,chunks=[],n=1,t0=0,tick;
+$('#modesw').onclick=()=>{if(rec)return;videoMode=!videoMode;$('#modesw').classList.toggle('v',videoMode);$('#shutter').classList.toggle('vid',videoMode)};
+function click(){try{const ac=click.ac||(click.ac=new AudioContext()),t=ac.currentTime;
+ for(const [dt,f] of [[0,2400],[.07,1500]]){const b=ac.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/260);
+  const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;g.gain.value=.7;s.connect(bp).connect(g).connect(ac.destination);s.start(t+dt)}}catch(e){}}
+function addRoll(url,isVid,name){const a=document.createElement('a');a.href=url;a.download=name;
+ if(isVid){const v=document.createElement('video');v.src=url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;a.appendChild(v)}else a.style.backgroundImage=`url(${url})`;
+ $('#roll').prepend(a);const th=$('#thumb');th.style.backgroundImage=`url(${isVid?'':url})`;th.classList.remove('pop');void th.offsetWidth;th.classList.add('pop')}
+function shoot(){
+ if(videoMode){
+  if(rec){rec.stop();return}
+  const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported(t));
+  rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:2500000});chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=()=>{clearInterval(tick);$('#rec').classList.remove('on');$('#shutter').classList.remove('on');
+   const ext=mt.includes('mp4')?'mp4':'webm';addRoll(URL.createObjectURL(new Blob(chunks,{type:mt})),true,`IMG_${String(n++).padStart(4,'0')}.${ext}`);rec=null;toast('Saved to camera roll')};
+  rec.start();t0=Date.now();$('#rec').classList.add('on');$('#shutter').classList.add('on');
+  tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#rec').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
+  return}
+ click();const f=$('#flashfx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+ cv.toBlob(b=>addRoll(URL.createObjectURL(b),false,`IMG_${String(n++).padStart(4,'0')}.JPG`),'image/jpeg',.84)}
+$('#shutter').onclick=shoot;
+addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();shoot()}});
+
+/* aero bubbles + sparkles */
+const sky=$('#sky');
+for(let i=0;i<16;i++){const b=document.createElement('div');b.className='bubble';const s=18+Math.random()*80;
+ b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*22}s;animation-delay:${-Math.random()*30}s`;sky.appendChild(b)}
+for(let i=0;i<9;i++){const s=document.createElement('div');s.className='sparkle';s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${-Math.random()*3}s;animation-duration:${2.5+Math.random()*3}s`;sky.appendChild(s)}
+window.app={loadURL,get params(){return params},applyPreset,setAspect:v=>aspectMode=v};
+</script></body></html>
