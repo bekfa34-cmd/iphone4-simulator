@@ -232,11 +232,14 @@ function demo(){const c=document.createElement('canvas');c.width=720;c.height=96
  x.fillStyle='#fff';x.font='bold 30px Arial';x.textAlign='center';x.fillText('tap Camera or drop a photo / video',360,900);return c}
 setSrc(demo(),false,false);
 
-async function useCam(){try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+async function useCam(){vid.onended=null;vid.loop=true;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
  vid.removeAttribute('src');vid.srcObject=st;await vid.play();setSrc(vid,true,true);toast('Camera on')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
 function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);
- if(f.type.startsWith('video')){vid.srcObject=null;vid.src=u;vid.play();setSrc(vid,true,false)}
- else loadURL(u)}
+ if(rec)return;vid.onended=null;
+ // an uploaded file is processed whole: video records start-to-end, photo is shot once
+ if(f.type.startsWith('video')){vid.srcObject=null;vid.src=u;vid.loop=false;vid.currentTime=0;vid.play().then(()=>{setSrc(vid,true,false);videoMode=true;$('#modesw').classList.add('v');$('#shutter').classList.add('vid');shoot();
+  vid.onended=()=>{vid.onended=null;if(rec)shoot();vid.loop=true;vid.play().catch(()=>{})}}).catch(()=>toast('Could not play that video'))}
+ else{loadURL(u);setTimeout(()=>{videoMode=false;$('#modesw').classList.remove('v');$('#shutter').classList.remove('vid');shoot()},700)}}
 function loadURL(u){const i=new Image();i.onload=()=>setSrc(i,false,false);i.src=u}
 
 /* ======================= RENDER LOOP =======================*/
