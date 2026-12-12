@@ -232,8 +232,9 @@ function demo(){const c=document.createElement('canvas');c.width=720;c.height=96
  x.fillStyle='#fff';x.font='bold 30px Arial';x.textAlign='center';x.fillText('tap Camera or drop a photo / video',360,900);return c}
 setSrc(demo(),false,false);
 
-async function useCam(){vid.onended=null;vid.loop=true;try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
- vid.removeAttribute('src');vid.srcObject=st;await vid.play();setSrc(vid,true,true);toast('Camera on')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
+let facing='user';
+async function useCam(){vid.onended=null;vid.loop=true;try{if(vid.srcObject)vid.srcObject.getTracks().forEach(t=>t.stop());const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+ vid.removeAttribute('src');vid.srcObject=st;await vid.play();setSrc(vid,true,facing==='user');toast(facing==='user'?'Front camera':'Back camera')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
 function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);
  if(rec)return;vid.onended=null;
  // an uploaded file is processed whole: video records start-to-end, photo is shot once
@@ -287,7 +288,7 @@ applyPreset(0);
 
 $('#camBtn').onclick=useCam;$('#upBtn').onclick=()=>$('#file').click();$('#file').onchange=e=>loadFile(e.target.files[0]);
 $('#aspect').onchange=e=>{aspectMode=e.target.value;$('#cine').classList.toggle('on',aspectMode==='2.39')};
-$('#flip').onclick=()=>{mirror=!mirror;toast(mirror?'Mirrored':'Not mirrored')};
+$('#flip').onclick=()=>{if(rec)return;if(vid.srcObject){facing=facing==='user'?'environment':'user';useCam()}else{mirror=!mirror;toast(mirror?'Mirrored':'Not mirrored')}};
 let preCine='43';
 $('#cine').onclick=e=>{const on=aspectMode!=='2.39';if(on)preCine=aspectMode;aspectMode=on?'2.39':preCine;$('#aspect').value=aspectMode;e.target.classList.toggle('on',on)};
 $('#gear').onclick=()=>$('#sheet').classList.add('open');$('#close').onclick=()=>$('#sheet').classList.remove('open');$('#thumb').onclick=()=>{tab('roll');$('#sheet').classList.add('open')};
