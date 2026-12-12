@@ -327,5 +327,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
  const st=vid.srcObject;if(st&&!st.getVideoTracks().some(t=>t.readyState==='live'))useCam();else if(cur&&cur.el===vid)vid.play().catch(()=>{})});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 useCam();
+// iOS may refuse a camera request without a touch: retry on the first tap if still on the demo scene
+addEventListener('pointerdown',()=>{if(!vid.srcObject)useCam()},{once:true});
 window.app={loadURL,get params(){return params},applyPreset,setAspect:v=>aspectMode=v};
 </script></body></html>
