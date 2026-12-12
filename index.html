@@ -109,7 +109,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
    <div class="row"><button class="btn green" id="camBtn">📷 Use camera</button><button class="btn" id="upBtn">⬆ Photo / video</button></div>
    <div class="row"><select id="aspect"><option value="43">Shape: 4:3 (default)</option><option value="fill">Fill screen</option><option value="src">Original</option><option value="0.75">3:4 portrait</option><option value="1.7778">16:9</option><option value="2.39">Cinema 2.39:1</option><option value="1">1:1</option></select></div>
    <input type="file" id="file" accept="image/*,video/*" hidden>
-   <div class="hint">Tap the picture to focus (it hunts, like the real thing). Space = shutter. You can also drag a file in.</div>
+   <div class="hint">Tap the picture to focus (it hunts, like the real thing). Space / volume keys = shutter. You can also drag a file in.</div>
   </div>
   <div class="pane" id="p-roll" hidden><div class="roll" id="roll"></div><div class="hint">Tap a shot to save it.</div></div>
  </div>
@@ -127,7 +127,7 @@ const BASE={res:640,soft:.5,smear:.3,ae:.5,exposure:1,bloom:.6,thresh:.65,rad:1.
  noise:.3,chroma:.3,compress:.5,vig:.2,ca:.004,hazeC:'#d8ecff',hiC:'#ffffff',bloomC:'#fff4e0',blue:0};
 const CLEAN={...BASE,res:1080,soft:0,smear:0,ae:0,bloom:0,haze:0,contrast:1,black:0,noise:0,chroma:0,compress:0,vig:0,ca:0,hiC:'#ffffff'};
 const PRESETS=[
- {n:'Computer Cam',d:'dim laptop webcam, grainy, neutral',c:'#8d9488,#1b1d1c',p:{res:480,soft:.55,bloom:.25,thresh:.7,rad:1.2,haze:.08,warm:.02,tint:.05,sat:.78,contrast:1.12,black:.02,noise:.75,chroma:.8,compress:.8,smear:.35,ae:.5,exposure:.95,vig:.3,ca:.002,hazeC:'#e6ece6',hiC:'#fffdf8',bloomC:'#fff6ea'}},
+ {n:'Computer Cam',d:'dim laptop webcam, grainy, neutral',c:'#8d9488,#1b1d1c',p:{res:560,soft:.4,bloom:.25,thresh:.7,rad:1.2,haze:.08,warm:.02,tint:.05,sat:.8,contrast:1.1,black:.02,noise:.35,chroma:.4,compress:.5,smear:.25,ae:.5,exposure:.95,vig:.3,ca:.002,hazeC:'#e6ece6',hiC:'#fffdf8',bloomC:'#fff6ea'}},
  {n:'Blue Hour',d:'cold blue cast, dreamy',c:'#8fc4ff,#1c2f66',p:{res:600,soft:.4,bloom:.6,thresh:.55,rad:1.6,haze:.2,blue:.13,sat:1.02,contrast:1.05,black:.05,noise:.3,chroma:.3,compress:.6,smear:.25,ae:.6,exposure:1.05,vig:.18,ca:.005,hazeC:'#d0e2ff',hiC:'#f2f7ff',bloomC:'#d8e8ff'}},
  {n:'Ice Cam',d:'icy blue webcam wash',c:'#c8e8ff,#4a78b8',p:{res:520,soft:.45,bloom:.45,thresh:.6,rad:1.8,haze:.18,blue:.09,sat:.95,contrast:1.05,black:.08,noise:.32,chroma:.35,compress:.65,smear:.25,ae:.65,exposure:1.1,vig:.15,hazeC:'#d4e8ff',hiC:'#f0f8ff',bloomC:'#e0f0ff'}},
  {n:'Bathroom Mirror',d:'bright, cool, milky haze',c:'#bfe3ff,#fff',p:{res:640,soft:.4,bloom:.5,thresh:.6,rad:2,haze:.22,warm:-.02,sat:.97,contrast:1.03,black:.07,noise:.28,chroma:.25,compress:.55,smear:.2,ae:.55,exposure:1.1,vig:.1,hazeC:'#dcefff',hiC:'#eef8ff',bloomC:'#f2f9ff'}},
@@ -325,7 +325,7 @@ function shoot(){
  click();const f=$('#flashfx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
  cv.toBlob(b=>addRoll(URL.createObjectURL(b),false,`IMG_${String(n++).padStart(4,'0')}.JPG`),'image/jpeg',.84)}
 $('#shutter').onclick=shoot;
-addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();shoot()}});
+addEventListener('keydown',e=>{if((e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName))||/^(AudioVolume|Volume)(Up|Down)$/.test(e.key)){e.preventDefault();if(!e.repeat)shoot()}});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
  try{click.ac&&click.ac.resume()}catch(e){}
