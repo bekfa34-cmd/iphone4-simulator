@@ -78,8 +78,11 @@ input[type=range]{-webkit-appearance:none;appearance:none;height:12px;border-rad
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:1px solid #1b86b8;cursor:pointer;background:radial-gradient(circle at 35% 25%,#fff 0 14%,#7fe3ff 40%,#1aa0e8 100%);box-shadow:0 2px 5px rgba(0,80,130,.5)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:1px solid #1b86b8;background:radial-gradient(circle at 35% 25%,#fff 0 14%,#7fe3ff 40%,#1aa0e8 100%)}
 .roll{display:flex;gap:8px;flex-wrap:wrap;min-height:12px}
-.roll a{width:84px;height:84px;border-radius:10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,80,130,.4);background:#2a4a60 center/cover;position:relative;overflow:hidden;animation:pop .5s}
-.roll video{width:100%;height:100%;object-fit:cover}
+.roll .shot{padding:0;width:84px;height:84px;border-radius:10px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,80,130,.4);background:#2a4a60 center/cover;position:relative;overflow:hidden;animation:pop .5s}
+.roll .vid::after{content:'▶';position:absolute;right:5px;bottom:3px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
+#viewer{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}#viewer.on{display:flex}
+#shotbox{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top)}#shotbox>*{max-width:100%;max-height:100%}
+.vbar{display:flex;justify-content:space-between;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 .hint{font-size:11.5px;opacity:.75;margin:6px 2px}
 #toast{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;z-index:20;padding:8px 16px;border-radius:999px;background:linear-gradient(#fff,#cdf1ff);border:1px solid #fff;box-shadow:0 6px 20px rgba(0,80,130,.4);font-weight:600;font-size:13px;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -99,6 +102,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
   <button class="gear" id="gear" aria-label="Settings">⚙</button>
  </div>
 </div>
+<div id="viewer"><div id="shotbox"></div><div class="vbar"><button class="btn" id="vdel">Delete</button><button class="btn" id="vsave">Save</button><button class="btn" id="vclose">Done</button></div></div>
 <div id="sheet">
  <i class="bubble" style="width:46px;height:46px;left:10%;animation-duration:19s"></i><i class="bubble" style="width:26px;height:26px;left:45%;animation-duration:14s;animation-delay:-6s"></i><i class="bubble" style="width:64px;height:64px;left:78%;animation-duration:24s;animation-delay:-11s"></i>
  <div class="sh"><div id="tabs"><button data-t="looks">Looks</button><button data-t="tweak">Tweak</button><button data-t="src">Source</button><button data-t="roll">Roll</button></div><button class="btn" id="close">Done</button></div>
@@ -111,12 +115,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
    <input type="file" id="file" accept="image/*,video/*" hidden>
    <div class="hint">Tap the picture to focus (it hunts, like the real thing). Space / volume keys = shutter. You can also drag a file in.</div>
   </div>
-  <div class="pane" id="p-roll" hidden><div class="roll" id="roll"></div><div class="hint">Tap a shot to save it.</div></div>
+  <div class="pane" id="p-roll" hidden><div class="roll" id="roll"></div><div class="hint" id="rollhint"></div></div>
  </div>
 </div>
 <div id="toast"></div>
 
-<script>
+<script type="module">
+import{createCamera}from"./render.js";
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
 const $=s=>document.querySelector(s);
 /* ======================= PRESETS =======================
@@ -124,10 +129,12 @@ const $=s=>document.querySelector(s);
  clipped highlights that bloom + milk the frame, crushed shadows full of blue/magenta blotch noise,
  smeary motion, tiny soft resolution, and whatever colour cast the light had.            */
 const BASE={res:640,soft:.5,smear:.3,ae:.5,exposure:1,bloom:.6,thresh:.65,rad:1.4,haze:.25,warm:0,tint:0,sat:1,contrast:1.05,black:.04,
- noise:.3,chroma:.3,compress:.5,vig:.2,ca:.004,hazeC:'#d8ecff',hiC:'#ffffff',bloomC:'#fff4e0',blue:0};
-const CLEAN={...BASE,res:1080,soft:0,smear:0,ae:0,bloom:0,haze:0,contrast:1,black:0,noise:0,chroma:0,compress:0,vig:0,ca:0,hiC:'#ffffff'};
+ noise:.3,chroma:.3,compress:.5,vig:.2,ca:.004,hazeC:'#d8ecff',hiC:'#ffffff',bloomC:'#fff4e0',blue:0,
+ awb:.1,shade:.5,sharp:.45,curve:.12};
+const CLEAN={...BASE,res:1080,soft:0,smear:0,ae:0,bloom:0,haze:0,contrast:1,black:0,noise:0,chroma:0,compress:0,vig:0,ca:0,awb:0,shade:0,sharp:0,curve:0,hiC:'#ffffff'};
 const PRESETS=[
  {n:'Computer Cam',d:'dim laptop webcam, grainy, neutral',c:'#8d9488,#1b1d1c',p:{res:560,soft:.4,bloom:.25,thresh:.7,rad:1.2,haze:.08,warm:.02,tint:.05,sat:.8,contrast:1.1,black:.02,noise:.35,chroma:.4,compress:.5,smear:.25,ae:.5,exposure:.95,vig:.3,ca:.002,hazeC:'#e6ece6',hiC:'#fffdf8',bloomC:'#fff6ea'}},
+ {n:'iPhone 4',d:'normal iPhone 4 footage',c:'#e9edf0,#5b6a74',p:{res:720,soft:.12,bloom:.3,thresh:.72,rad:1.2,haze:.05,warm:.015,tint:.015,sat:1.12,contrast:1.1,black:-.015,noise:.2,chroma:.22,compress:.45,smear:.08,ae:.5,exposure:1.04,vig:.16,ca:.002,awb:.5,shade:.8,sharp:.75,curve:.2,hazeC:'#e8eef2',hiC:'#fffefa',bloomC:'#fff8ee'}},
  {n:'Blue Hour',d:'cold blue cast, dreamy',c:'#8fc4ff,#1c2f66',p:{res:600,soft:.4,bloom:.6,thresh:.55,rad:1.6,haze:.2,blue:.13,sat:1.02,contrast:1.05,black:.05,noise:.3,chroma:.3,compress:.6,smear:.25,ae:.6,exposure:1.05,vig:.18,ca:.005,hazeC:'#d0e2ff',hiC:'#f2f7ff',bloomC:'#d8e8ff'}},
  {n:'Ice Cam',d:'icy blue webcam wash',c:'#c8e8ff,#4a78b8',p:{res:520,soft:.45,bloom:.45,thresh:.6,rad:1.8,haze:.18,blue:.09,sat:.95,contrast:1.05,black:.08,noise:.32,chroma:.35,compress:.65,smear:.25,ae:.65,exposure:1.1,vig:.15,hazeC:'#d4e8ff',hiC:'#f0f8ff',bloomC:'#e0f0ff'}},
  {n:'Bathroom Mirror',d:'bright, cool, milky haze',c:'#bfe3ff,#fff',p:{res:640,soft:.4,bloom:.5,thresh:.6,rad:2,haze:.22,warm:-.02,sat:.97,contrast:1.03,black:.07,noise:.28,chroma:.25,compress:.55,smear:.2,ae:.55,exposure:1.1,vig:.1,hazeC:'#dcefff',hiC:'#eef8ff',bloomC:'#f2f9ff'}},
@@ -138,90 +145,23 @@ const PRESETS=[
  {n:'Messy Room',d:'dusty, green-yellow indoor',c:'#c8c98a,#7a7a4a',p:{res:600,soft:.4,bloom:.5,thresh:.6,rad:1.8,haze:.18,warm:.02,tint:.07,sat:.95,contrast:1.05,black:.06,noise:.35,chroma:.35,compress:.6,smear:.25,ae:.6,exposure:1.05,vig:.18,hazeC:'#e4e6b8',hiC:'#fffbe0',bloomC:'#fff3c8'}}
 ];
 const GROUPS=[
- ['Sensor',[['res','Resolution',240,1080,10],['soft','Softness',0,2,.01],['smear','Motion smear',0,.85,.01],['ae','Auto-exposure',0,1,.01],['exposure','Exposure',.5,1.8,.01]]],
+ ['Sensor',[['res','Resolution',240,1080,10],['soft','Softness',0,2,.01],['sharp','Sharpening',0,1.5,.01],['smear','Motion smear',0,.85,.01],['ae','Auto-exposure',0,1,.01],['exposure','Exposure',.5,1.8,.01]]],
  ['Light',[['bloom','Bloom',0,2.5,.01],['thresh','Bloom threshold',.2,.95,.01],['rad','Bloom spread',.3,4,.01],['haze','Lens haze',0,1,.01]]],
- ['Color',[['warm','Warmth',-1,1,.01],['blue','Blue tint',0,1,.01],['tint','Tint (green +)',-1,1,.01],['sat','Saturation',0,2,.01],['contrast','Contrast',.7,1.6,.01],['black','Blacks lift/crush',-.15,.2,.005]]],
+ ['Color',[['awb','Auto white balance',0,1,.01],['warm','Warmth',-1,1,.01],['blue','Blue tint',0,1,.01],['tint','Tint (green +)',-1,1,.01],['sat','Saturation',0,2,.01],['contrast','Contrast',.7,1.6,.01],['black','Blacks lift/crush',-.15,.2,.005]]],
  ['Grit',[['noise','Grain',0,2,.01],['chroma','Color noise',0,2,.01],['compress','Compression',0,1,.01],['vig','Vignette',0,1,.01],['ca','Fringing',0,.02,.0005]]]];
 
-/* ======================= WEBGL =======================*/
+/* ======================= CAMERA (render.js) =======================*/
 $('#cv').addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
-const cv=$('#cv'),gl=cv.getContext('webgl2',{preserveDrawingBuffer:true,antialias:false,alpha:false});
-if(!gl){document.body.innerHTML='<h2 style="padding:40px;color:#fff">WebGL2 needed 😢</h2>';throw 0}
-const VS=`#version 300 es
-out vec2 vUv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0,1);}`;
-const HEAD=`#version 300 es
-precision highp float;in vec2 vUv;out vec4 o;uniform sampler2D uT0,uT1;
-float L(vec3 c){return dot(c,vec3(.299,.587,.114));}`;
-const FS={
-lum:`void main(){o=vec4(vec3(L(textureLod(uT0,vec2(.5),20.).rgb)),1.);}`,
-sensor:`uniform vec2 uCrop;uniform float uMirror,uSoft,uSmear,uGain;
-void main(){vec2 uv=vUv;if(uMirror>.5)uv.x=1.-uv.x;uv=(uv-.5)*uCrop+.5;
- vec3 c=texture(uT0,uv,uSoft*1.6).rgb*uGain;o=vec4(mix(c,texture(uT1,vUv).rgb,uSmear),1.);}`,
-bloom:`uniform vec2 uDir;uniform float uRad,uFirst,uTh;
-void main(){vec3 a=vec3(0);float ws=0.;for(int i=-6;i<=6;i++){float w=exp(-float(i*i)/14.);
- vec3 s=texture(uT0,vUv+uDir*float(i)*uRad).rgb;
- if(uFirst>.5){float l=max(s.r,max(s.g,s.b));s*=smoothstep(uTh,1.,l);}a+=s*w;ws+=w;}o=vec4(a/ws,1.);}`,
-final:`uniform vec2 uSize;uniform float uSeed,uSoft,uBloom,uHaze,uWarm,uTint,uSat,uCon,uBlack,uNoise,uChroma,uComp,uVig,uCA;
-uniform vec3 uHazeC,uHiC,uBloomC;
-float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-vec3 T(vec2 u){return texture(uT0,u).rgb;}
-void main(){
- vec2 uv=vUv,px=1./uSize,d=uv-.5,sp=uv*uSize;
- float s=.35+uSoft*.9;
- vec3 c=(T(uv+px*vec2(s,s))+T(uv+px*vec2(-s,s))+T(uv+px*vec2(s,-s))+T(uv+px*vec2(-s,-s)))*.25;
- c.r=mix(c.r,T(uv-d*uCA*3.).r,.8);c.b=mix(c.b,T(uv+d*uCA*3.).b,.8);
- // JPEG/H264-ish: chroma held per 8x8 block + banded luma
- vec3 bk=T((floor(sp/8.)*8.+4.)/uSize);
- c=mix(c,vec3(L(c))+(bk-L(bk)),uComp*.45);
- c=mix(c,floor(c*22.+.5)/22.,uComp*.5);
- // bloom + milky veil + soft highlight shoulder
- vec3 bl=texture(uT1,uv).rgb;
- c+=bl*uBloom*uBloomC;
- c=mix(c,uHazeC,clamp(uHaze*(.2+dot(bl,vec3(.333))*1.2),0.,.8));
- vec3 hi=max(c-.72,0.);c=min(c,vec3(.72))+.28*(1.-exp(-hi/.28));
- // grade
- c.r*=1.+uWarm*.35;c.b*=1.-uWarm*.4;c.g*=1.+uWarm*.05;
- c.g*=1.+uTint*.2;c.rb*=1.-uTint*.08;
- c=mix(vec3(L(c)),c,uSat);
- c=(c-.5)*uCon+.5;
- if(uBlack>0.)c=uBlack*uHazeC+c*(1.-uBlack);else c=max((c+uBlack)/(1.+uBlack),0.);
- c=mix(c,c*uHiC,smoothstep(.55,1.,L(c)));
- // sensor noise: luma + blotchy chroma, worst in shadows
- float sh=1.3-L(c);vec2 np=floor(sp);
- c+=(h(np+uSeed)+h(np*1.37+uSeed*2.1+9.)-1.)*uNoise*.16*sh;
- vec2 cp=floor(sp/2.);
- vec3 cn=vec3(h(cp+uSeed*3.1),h(cp+uSeed*5.7+3.),h(cp+uSeed*7.3+8.))-.5;
- c+=cn*uChroma*.2*sh;
- c*=1.-uVig*smoothstep(.25,.95,length(d)*1.4)*.9;
- c+=(h(sp+uSeed*.37)-.5)/255.;
- o=vec4(clamp(c,0.,1.),1.);}`};
-const progs={};
-for(const k in FS){const p=gl.createProgram();
- for(const [t,src] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,HEAD+FS[k]]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
-  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(k+': '+gl.getShaderInfoLog(s));gl.attachShader(p,s)}
- gl.linkProgram(p);progs[k]={p,l:{}}}
-const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
-function pass(name,fb,w,h,tex,u={}){const P=progs[name];gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,w,h);
- tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(gl.getUniformLocation(P.p,'uT'+i),i)});
- for(const k in u){const l=(P.l[k]??=gl.getUniformLocation(P.p,k));if(l==null)continue;const v=u[k];
-  typeof v==='number'?gl.uniform1f(l,v):v.length==2?gl.uniform2fv(l,v):gl.uniform3fv(l,v)}
- gl.drawArrays(gl.TRIANGLES,0,3)}
-function mkTex(w,h,mip){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
-function mkFbo(t){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return f}
-const mip=t=>{gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D)};
-const srcTex=mkTex(0,0,true),lumTex=mkTex(1,1,false),lumFbo=mkFbo(lumTex),lumBuf=new Uint8Array(4);
-let sens,bl,dims=null;
-function alloc(Sw,Sh,W,H){if(typeof sens!=='undefined'&&sens)[...sens,...bl].forEach(o=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)});dims={Sw,Sh,W,H};cv.width=W;cv.height=H;
- sens=[0,1].map(()=>{const t=mkTex(Sw,Sh,true);return{t,f:mkFbo(t)}});
- const bw=Math.max(8,Math.round(Sw/4)),bh=Math.max(8,Math.round(Sh/4));
- bl=[0,1].map(()=>{const t=mkTex(bw,bh,false);return{t,f:mkFbo(t)}});bl.w=bw;bl.h=bh}
+const cv=$('#cv'),cam=createCamera(cv);
+if(!cam){document.body.innerHTML='<h2 style="padding:40px;color:#fff">WebGL2 needed 😢</h2>';throw 0}
 
 /* ======================= STATE / SOURCES =======================*/
-let params={...BASE},cur=null,mirror=false,aspectMode='43',hold=false,hunt=0,aeLum=.45,k=0,frameN=0,presetIdx=0;
+let videoMode=false,rec=null,starting=false,n=1,t0=0,tick,items=[];
+let params={...BASE},cur=null,mirror=false,aspectMode='43',hold=false,hunt=0,presetIdx=0,spot=null;
 const vid=document.createElement('video');vid.muted=true;vid.loop=true;vid.playsInline=true;
-function setSrc(el,dyn,mir){cur={el,dyn,dirty:true};mirror=mir;}
+function setSrc(el,dyn,mir){cur={el,dyn,dirty:true};mirror=mir;spot=null;cam.reset(!dyn)}
+function stopCam(){const st=vid.srcObject;if(st)st.getTracks().forEach(t=>t.stop());vid.srcObject=null}
+let clip=null; // the uploaded video, kept apart from the camera so its sound can be recorded
 function srcSize(e){return e instanceof HTMLVideoElement?[e.videoWidth,e.videoHeight]:[e.naturalWidth||e.width,e.naturalHeight||e.height]}
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
 function demo(){const c=document.createElement('canvas');c.width=720;c.height=960;const x=c.getContext('2d');
@@ -234,42 +174,30 @@ function demo(){const c=document.createElement('canvas');c.width=720;c.height=96
 setSrc(demo(),false,false);
 
 let facing='user';
-async function useCam(){vid.onended=null;vid.loop=true;try{if(vid.srcObject)vid.srcObject.getTracks().forEach(t=>t.stop());const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
- vid.removeAttribute('src');vid.srcObject=st;await vid.play();setSrc(vid,true,facing==='user');toast(facing==='user'?'Front camera':'Back camera')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
-function loadFile(f){if(!f)return;const u=URL.createObjectURL(f);
- if(rec)return;vid.onended=null;
+async function useCam(){if(rec)return;try{stopCam();const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+ vid.srcObject=st;await vid.play();dropClip();setSrc(vid,true,facing==='user');toast(facing==='user'?'Front camera':'Back camera')}catch(e){toast('Camera unavailable here — upload a photo or video')}}
+function dropClip(){if(!clip)return;clip.onended=null;clip.pause();URL.revokeObjectURL(clip.src);clip.removeAttribute('src');clip.load();clip=null}
+function loadFile(f){if(!f||rec)return;const u=URL.createObjectURL(f);
  // an uploaded file is processed whole: video records start-to-end, photo is shot once
- if(f.type.startsWith('video')){vid.srcObject=null;vid.src=u;vid.loop=false;vid.currentTime=0;vid.play().then(()=>{setSrc(vid,true,false);videoMode=true;$('#modesw').classList.add('v');$('#shutter').classList.add('vid');shoot();
-  vid.onended=()=>{vid.onended=null;if(rec)shoot();vid.loop=true;vid.play().catch(()=>{})}}).catch(()=>toast('Could not play that video'))}
- else{loadURL(u);setTimeout(()=>{videoMode=false;$('#modesw').classList.remove('v');$('#shutter').classList.remove('vid');shoot()},700)}}
-function loadURL(u){const i=new Image();i.onload=()=>setSrc(i,false,false);i.src=u}
+ if(f.type.startsWith('video')){dropClip();const v=clip=document.createElement('video');v.playsInline=true;v.src=u;
+  const go=()=>{stopCam();setSrc(v,true,false);setMode(true);shoot();
+   v.onended=()=>{v.onended=null;if(rec)shoot();v.muted=true;v.loop=true;v.play().catch(()=>{})}};
+  v.wire=soundOf(v); // must be wired before it plays, or the start leaks out of the speaker
+  v.play().then(go,()=>{v.muted=true;v.play().then(go).catch(()=>toast('Could not play that video'))})}
+ else{dropClip();loadURL(u).then(()=>{stopCam();setMode(false);setTimeout(shoot,700)},()=>toast('Could not open that photo'))}}
+function loadURL(u){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{setSrc(i,false,false);ok()};i.onerror=no;i.src=u})}
 
 /* ======================= RENDER LOOP =======================*/
 let lastT=0;
-function frame(t){requestAnimationFrame(frame);if(t-lastT<30)return;lastT=t; // ~30fps keeps touch input responsive
-
- const e=cur.el;if(e instanceof HTMLVideoElement&&(e.readyState<2||!e.videoWidth))return;
- const P=hold?CLEAN:params,[sw,sh]=srcSize(e);if(!sw)return;
- const a=aspectMode==='src'?sw/sh:aspectMode==='43'?(innerWidth>innerHeight?4/3:3/4):aspectMode==='fill'?(cv.clientWidth/cv.clientHeight||.75):+aspectMode,res=Math.round(P.res);
- const Sw=a>=1?Math.round(res*a):res,Sh=a>=1?res:Math.round(res/a),up=Math.min(2,1440/res),W=Math.round(Sw*up),H=Math.round(Sh*up);
- if(!dims||dims.Sw!==Sw||dims.Sh!==Sh||dims.W!==W||dims.H!==H)alloc(Sw,Sh,W,H);
- if(cur.dyn||cur.dirty){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,srcTex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,e);gl.generateMipmap(gl.TEXTURE_2D);cur.dirty=false}
- // auto exposure: read mean brightness, ease toward a target (the "pumping")
- if(frameN%3===0){pass('lum',lumFbo,1,1,[srcTex]);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,lumBuf)}
- aeLum+=(Math.max(lumBuf[0]/255,.03)-aeLum)*.2;
- const gain=Math.min(2.2,Math.max(.5,1+(.42/aeLum-1)*P.ae))*P.exposure;
- hunt*=.94;const soft=P.soft+hunt*1.3,A=a<1?1:1;
- const prev=sens[1-k],now=sens[k];
- const cs=a>=1?(sw/sh>a?[a/(sw/sh),1]:[1,(sw/sh)/a]):(sw/sh>a?[a/(sw/sh),1]:[1,(sw/sh)/a]);
- pass('sensor',now.f,Sw,Sh,[srcTex,prev.t],{uCrop:cs,uMirror:mirror?1:0,uSoft:soft,uSmear:P.smear,uGain:gain});mip(now.t);
- pass('bloom',bl[0].f,bl.w,bl.h,[now.t],{uDir:[1/bl.w,0],uRad:P.rad,uFirst:1,uTh:P.thresh});
- pass('bloom',bl[1].f,bl.w,bl.h,[bl[0].t],{uDir:[0,1/bl.h],uRad:P.rad,uFirst:0,uTh:0});
- pass('bloom',bl[0].f,bl.w,bl.h,[bl[1].t],{uDir:[1/bl.w,0],uRad:P.rad*1.8,uFirst:0,uTh:0});
- pass('bloom',bl[1].f,bl.w,bl.h,[bl[0].t],{uDir:[0,1/bl.h],uRad:P.rad*1.8,uFirst:0,uTh:0});
- pass('final',null,W,H,[now.t,bl[1].t],{uSize:[Sw,Sh],uSeed:(frameN++%240)+.5,uSoft:soft,uBloom:P.bloom,uHaze:P.haze,uWarm:P.warm-(P.blue||0)*.8,uTint:P.tint,uSat:P.sat,uCon:P.contrast,
-  uBlack:P.black,uNoise:P.noise,uChroma:P.chroma,uComp:P.compress,uVig:P.vig,uCA:P.ca,uHazeC:hex(P.hazeC).map((v,i)=>v+([.5,.72,1][i]-v)*(P.blue||0)*.5),uHiC:hex(P.hiC),uBloomC:hex(P.bloomC)});
- k=1-k}
+function draw(){
+ const e=cur.el;if(e instanceof HTMLVideoElement&&(e.readyState<2||!e.videoWidth))return false;
+ const [sw,sh]=srcSize(e);if(!sw)return false;
+ const aspect=aspectMode==='src'?sw/sh:aspectMode==='43'?(innerWidth>innerHeight?4/3:3/4):aspectMode==='fill'?(cv.clientWidth/cv.clientHeight||.75):+aspectMode;
+ if(cur.dyn||cur.dirty){cam.upload(e,sw,sh);cur.dirty=false}
+ hunt*=.94;if(hunt<.002)hunt=0;
+ cam.draw(hold?CLEAN:params,{aspect,mirror,hunt,spot:spot||undefined});
+ if(spot&&spot[3])spot[3]=0;return true}
+function frame(t){requestAnimationFrame(frame);if(document.hidden||t-lastT<30)return;lastT=t;draw()} // ~30fps, like the phone
 requestAnimationFrame(frame);
 
 /* ======================= UI =======================*/
@@ -281,58 +209,97 @@ GROUPS.forEach(([name,items],gi)=>{const d=document.createElement('details');d.o
   inp.oninput=()=>{params[key]=+inp.value;out.textContent=(+inp.value).toFixed(step<.01?3:step<1?2:0)};sliders[key]=()=>{inp.value=params[key];out.textContent=(+params[key]).toFixed(step<.01?3:step<1?2:0)};d.appendChild(r)});
  $('#sliders').appendChild(d)});
 function applyPreset(i){presetIdx=i;params={...BASE,...PRESETS[i].p};for(const k in sliders)sliders[k]();
- document.querySelectorAll('.pre').forEach((b,j)=>b.classList.toggle('sel',j===i))}
+ document.querySelectorAll('.pre').forEach((b,j)=>b.classList.toggle('sel',j===i));try{localStorage.iphone4Look=PRESETS[i].n}catch(e){}}
 PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.className='pre';
  b.innerHTML=`<span class="orb" style="background:radial-gradient(circle at 50% 30%,${p.c.split(',')[0]},${p.c.split(',')[1]})"></span><span><b>${p.n}</b><small>${p.d}</small></span>`;
  b.onclick=()=>applyPreset(i);$('#presets').appendChild(b)});
-applyPreset(0);
+{let last;try{last=localStorage.iphone4Look}catch(e){}applyPreset(Math.max(0,PRESETS.findIndex(p=>p.n===last)))}
 
 $('#camBtn').onclick=useCam;$('#upBtn').onclick=()=>$('#file').click();$('#file').onchange=e=>loadFile(e.target.files[0]);
 $('#aspect').onchange=e=>{aspectMode=e.target.value;$('#cine').classList.toggle('on',aspectMode==='2.39')};
-$('#flip').onclick=()=>{if(rec)return;if(vid.srcObject){facing=facing==='user'?'environment':'user';useCam()}else{mirror=!mirror;toast(mirror?'Mirrored':'Not mirrored')}};
+$('#flip').onclick=()=>{if(rec)return;if(cur.el===vid){facing=facing==='user'?'environment':'user';useCam()}else{mirror=!mirror;toast(mirror?'Mirrored':'Not mirrored')}};
 let preCine='43';
 $('#cine').onclick=e=>{const on=aspectMode!=='2.39';if(on)preCine=aspectMode;aspectMode=on?'2.39':preCine;$('#aspect').value=aspectMode;e.target.classList.toggle('on',on)};
 $('#gear').onclick=()=>$('#sheet').classList.add('open');$('#close').onclick=()=>$('#sheet').classList.remove('open');$('#thumb').onclick=()=>{tab('roll');$('#sheet').classList.add('open')};
-function tab(t){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+function tab(t){if(t==='roll')showRoll();document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!=='p-'+t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('looks');
 const hs=v=>()=>{hold=v};$('#cmp').onpointerdown=hs(true);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('#cmp').addEventListener(ev,hs(false)));
 addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
 addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');loadFile(e.dataTransfer.files[0])});
 $('#stage').addEventListener('pointerdown',e=>{if(e.target.closest('.qb'))return;const r=$('#stage').getBoundingClientRect(),f=$('#focus');
- f.style.left=e.clientX-r.left+'px';f.style.top=e.clientY-r.top+'px';f.classList.remove('go');void f.offsetWidth;f.classList.add('go');hunt=1});
+ f.style.left=e.clientX-r.left+'px';f.style.top=e.clientY-r.top+'px';f.classList.remove('go');void f.offsetWidth;f.classList.add('go');hunt=1;
+ const c=cv.getBoundingClientRect(),x=(e.clientX-c.left)/c.width,y=1-(e.clientY-c.top)/c.height;
+ if(x>=0&&x<=1&&y>=0&&y<=1)spot=[x,y,22,cur.dyn?0:1]});
 
 /* shutter + roll */
-let videoMode=false,rec=null,chunks=[],n=1,t0=0,tick;
-$('#modesw').onclick=()=>{if(rec)return;videoMode=!videoMode;$('#modesw').classList.toggle('v',videoMode);$('#shutter').classList.toggle('vid',videoMode)};
-function click(){try{const ac=click.ac||(click.ac=new AudioContext()),t=ac.currentTime;
+function setMode(v){videoMode=v;$('#modesw').classList.toggle('v',v);$('#shutter').classList.toggle('vid',v)}
+$('#modesw').onclick=()=>{if(!rec)setMode(!videoMode)};
+function click(){try{const ac=audio(),t=ac.currentTime;
  for(const [dt,f] of [[0,2400],[.07,1500]]){const b=ac.createBuffer(1,2205,44100),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/260);
   const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.value=f;g.gain.value=.7;s.connect(bp).connect(g).connect(ac.destination);s.start(t+dt)}}catch(e){}}
-function addRoll(url,isVid,name){const a=document.createElement('a');a.href=url;a.download=name;
- if(isVid){const v=document.createElement('video');v.src=url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;a.appendChild(v)}else a.style.backgroundImage=`url(${url})`;
- $('#roll').prepend(a);const th=$('#thumb');th.style.backgroundImage=`url(${isVid?'':url})`;th.classList.remove('pop');void th.offsetWidth;th.classList.add('pop')}
-function shoot(){
- if(videoMode){
-  if(rec){rec.stop();return}
-  const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported(t));
-  rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:2500000});chunks=[];
-  rec.ondataavailable=e=>chunks.push(e.data);
-  rec.onstop=()=>{clearInterval(tick);$('#rec').classList.remove('on');$('#shutter').classList.remove('on');
-   const ext=mt.includes('mp4')?'mp4':'webm';addRoll(URL.createObjectURL(new Blob(chunks,{type:mt})),true,`IMG_${String(n++).padStart(4,'0')}.${ext}`);rec=null;toast('Saved to camera roll')};
-  rec.start();t0=Date.now();$('#rec').classList.add('on');$('#shutter').classList.add('on');
+function audio(){const ac=click.ac||(click.ac=new AudioContext());if(ac.state!=='running')ac.resume().catch(()=>{});return ac}
+/* sound the way the phone kept it: one small mic, no deep bass, no air, levels squashed */
+function phoneMic(src){const ac=audio(),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),c=ac.createDynamicsCompressor(),d=ac.createMediaStreamDestination();
+ hp.type='highpass';hp.frequency.value=110;lp.type='lowpass';lp.frequency.value=11000;c.threshold.value=-22;c.ratio.value=3;c.attack.value=.008;c.release.value=.2;
+ d.channelCount=1;d.channelCountMode='explicit';src.connect(hp).connect(lp).connect(c).connect(d);return d.stream.getAudioTracks()[0]}
+function soundOf(v){try{return phoneMic(audio().createMediaElementSource(v))}catch(e){return null}}
+
+/* the roll lives in IndexedDB, so shots survive closing the app */
+const db=new Promise((ok,no)=>{const q=indexedDB.open('iphone4',1);q.onupgradeneeded=()=>q.result.createObjectStore('roll',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+const store=(m,f)=>db.then(d=>new Promise((ok,no)=>{const t=d.transaction('roll',m),q=f(t.objectStore('roll'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}));
+db.catch(()=>{});
+function setThumb(pop){const th=$('#thumb'),it=items[0];th.style.backgroundImage=it?`url(${it.pic})`:'';if(pop){th.classList.remove('pop');void th.offsetWidth;th.classList.add('pop')}}
+function hang(it){it.url=URL.createObjectURL(it.blob);it.pic=it.vid?(it.still?URL.createObjectURL(it.still):''):it.url;items.unshift(it)}
+function showRoll(){const box=$('#roll');box.replaceChildren(...items.map(it=>{const b=document.createElement('button');b.className='shot'+(it.vid?' vid':'');b.title=it.name;
+ b.style.backgroundImage=it.pic?`url(${it.pic})`:'';b.onclick=()=>view(it);return b}));$('#rollhint').textContent=items.length?'Tap a shot to see it, save it or delete it.':'Nothing here yet. Your shots will stay here.'}
+async function addRoll(blob,isVid,still){const ext=isVid?(blob.type.includes('mp4')?'mp4':'webm'):'JPG',it={name:`IMG_${String(n++).padStart(4,'0')}.${ext}`,vid:isVid,blob,still};
+ hang(it);setThumb(true);showRoll();
+ try{it.id=await store('readwrite',s=>s.add({name:it.name,vid:isVid,blob,still}));if(isVid)toast('Saved to camera roll')}catch(e){toast('Phone storage is full: save this shot before closing')}}
+store('readonly',s=>s.getAll()).then(a=>{const fresh=items;items=[];a.filter(r=>!fresh.some(f=>f.id===r.id)).forEach(hang);items=[...fresh,...items];
+ n=Math.max(n,...items.map(i=>+i.name.slice(4,8)+1));setThumb();showRoll()}).catch(()=>showRoll());
+let seen=null;
+function view(it){seen=it;const m=document.createElement(it.vid?'video':'img');if(it.vid){m.controls=m.loop=m.autoplay=m.playsInline=true}m.src=it.url;$('#shotbox').replaceChildren(m);$('#viewer').classList.add('on');$('#vdel').textContent='Delete'}
+function unview(){$('#viewer').classList.remove('on');$('#shotbox').replaceChildren();seen=null}
+$('#vclose').onclick=unview;
+$('#vsave').onclick=async()=>{const it=seen,file=new File([it.blob],it.name,{type:it.blob.type});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=it.url;a.download=it.name;a.click()};
+$('#vdel').onclick=async()=>{const b=$('#vdel');if(b.textContent==='Delete'){b.textContent='Tap again to delete';return}
+ const it=seen;unview();items=items.filter(x=>x!==it);if(it.id!=null)store('readwrite',s=>s.delete(it.id)).catch(()=>{});URL.revokeObjectURL(it.url);setThumb();showRoll()};
+
+const snap=q=>new Promise(ok=>{draw();cv.toBlob(ok,'image/jpeg',q)}); // draw and grab in one go: the canvas is not kept between frames
+async function record(){
+ starting=true;const fromClip=cur.el===clip;let mic=null,track=fromClip?clip.wire:null;
+ if(cur.el===vid)try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});track=phoneMic(audio().createMediaStreamSource(mic))}catch(e){toast('No microphone: recording without sound')}
+ const quiet=()=>mic&&mic.getTracks().forEach(t=>t.stop());
+ try{
+  const still=await snap(.8),types=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'],mt=types.find(t=>MediaRecorder.isTypeSupported(t));
+  const st=cv.captureStream(30);if(track)st.addTrack(track.clone());
+  const chunks=[],R=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:cv.width*cv.height>9e5?8e6:5e6,audioBitsPerSecond:64000});
+  R.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  R.onstop=()=>{clearInterval(tick);quiet();st.getTracks().forEach(t=>t.stop());$('#rec').classList.remove('on');$('#shutter').classList.remove('on');rec=null;
+   if(chunks.length)addRoll(new Blob(chunks,{type:R.mimeType||mt}),true,still);else toast('Nothing was recorded')};
+  R.start(1000);rec=R;t0=Date.now();$('#rec').textContent='00:00';$('#rec').classList.add('on');$('#shutter').classList.add('on');
   tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#rec').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
-  return}
+  if(fromClip&&clip.ended)R.stop();
+ }catch(e){quiet();rec=null;toast('This browser could not record')}
+ starting=false}
+function shoot(){
+ if(starting)return;
+ if(rec){if(rec.state!=='inactive')rec.stop();return}
+ if(videoMode){record();return}
  click();const f=$('#flashfx');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
- cv.toBlob(b=>addRoll(URL.createObjectURL(b),false,`IMG_${String(n++).padStart(4,'0')}.JPG`),'image/jpeg',.84)}
+ snap(.86).then(b=>b&&addRoll(b,false))}
 $('#shutter').onclick=shoot;
 addEventListener('keydown',e=>{if((e.code==='Space'&&!/INPUT|SELECT|BUTTON/.test(e.target.tagName))||/^(AudioVolume|Volume)(Up|Down)$/.test(e.key)){e.preventDefault();if(!e.repeat)shoot()}});
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;
  try{click.ac&&click.ac.resume()}catch(e){}
- const st=vid.srcObject;if(st&&!st.getVideoTracks().some(t=>t.readyState==='live'))useCam();else if(cur&&cur.el===vid)vid.play().catch(()=>{})});
+ const st=vid.srcObject;if(cur.el===vid&&st&&!st.getVideoTracks().some(t=>t.readyState==='live'))useCam();else if(cur&&cur.dyn)cur.el.play().catch(()=>{})});
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 useCam();
 // iOS may refuse a camera request without a touch: retry on the first tap if still on the demo scene
-addEventListener('pointerdown',()=>{if(!vid.srcObject)useCam()},{once:true});
-window.app={loadURL,get params(){return params},applyPreset,setAspect:v=>aspectMode=v};
+addEventListener('pointerdown',()=>{if(!vid.srcObject&&!cur.dyn)useCam()},{once:true});
+window.app={loadURL,loadFile,shoot,PRESETS,draw,get items(){return items},get params(){return params},applyPreset,setAspect:v=>aspectMode=v};
 </script></body></html>
